@@ -22,11 +22,21 @@ class StoreOrderRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'items' => 'required|array|min:1',
-            'items.*.product_id' => 'required|exists:products,id',
+            'items' => 'required|array|min:1|max:20',
+            'items.*.product_id' => 'required|integer|exists:products,id',
             'items.*.quantity' => 'required|integer|min:1|max:1000',
-            'shipping_address' => 'required|string|max:500',
-            'billing_address' => 'required|string|max:500',
+            'shipping_address' => 'nullable|string|max:500',
+            'billing_address' => 'nullable|string|max:500',
+            'shipping_street' => 'required|string|max:255',
+            'shipping_city' => 'required|string|max:100',
+            'shipping_state' => 'required|string|max:100',
+            'shipping_zip' => 'required|string|max:20',
+            'shipping_country' => 'required|string|max:100',
+            'billing_street' => 'required|string|max:255',
+            'billing_city' => 'required|string|max:100',
+            'billing_state' => 'required|string|max:100',
+            'billing_zip' => 'required|string|max:20',
+            'billing_country' => 'required|string|max:100',
             'notes' => 'nullable|string|max:1000',
         ];
     }

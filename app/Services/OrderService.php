@@ -19,8 +19,11 @@ class OrderService
             // Generate order number
             $orderNumber = $this->generateOrderNumber();
             
-            // Calculate total amount
-            $totalAmount = $this->calculateTotalAmount($data['items']);
+            // Calculate amounts
+            $subtotalAmount = $this->calculateSubtotalAmount($data['items']);
+            $taxRate = 0.085; // 8.5% tax rate
+            $taxAmount = $subtotalAmount * $taxRate;
+            $totalAmount = $subtotalAmount + $taxAmount;
             
             // Create the order
             $order = Order::create([
@@ -28,15 +31,33 @@ class OrderService
                 'order_number' => $orderNumber,
                 'status' => 'pending',
                 'total_amount' => $totalAmount,
-                'shipping_address' => $data['shipping_address'],
-                'billing_address' => $data['billing_address'],
+                'subtotal_amount' => $subtotalAmount,
+                'tax_amount' => $taxAmount,
+                'tax_rate' => $taxRate,
+                'shipping_address' => $data['shipping_address'] ?? $this->buildAddressString($data, 'shipping'),
+                'billing_address' => $data['billing_address'] ?? $this->buildAddressString($data, 'billing'),
+                'shipping_street' => $data['shipping_street'] ?? null,
+                'shipping_city' => $data['shipping_city'] ?? null,
+                'shipping_state' => $data['shipping_state'] ?? null,
+                'shipping_zip' => $data['shipping_zip'] ?? null,
+                'shipping_country' => $data['shipping_country'] ?? null,
+                'billing_street' => $data['billing_street'] ?? null,
+                'billing_city' => $data['billing_city'] ?? null,
+                'billing_state' => $data['billing_state'] ?? null,
+                'billing_zip' => $data['billing_zip'] ?? null,
+                'billing_country' => $data['billing_country'] ?? null,
                 'notes' => $data['notes'] ?? null,
                 'ordered_at' => now(),
             ]);
 
-            // Create order items
+            // Create order items and update inventory
             foreach ($data['items'] as $item) {
                 $product = Product::findOrFail($item['product_id']);
+                
+                // Check if product has sufficient stock
+                if ($product->track_stock && $product->stock_quantity < $item['quantity']) {
+                    throw new \Exception("Insufficient stock for {$product->name}. Available: {$product->stock_quantity}, Requested: {$item['quantity']}");
+                }
                 
                 OrderItem::create([
                     'order_id' => $order->id,
@@ -45,6 +66,11 @@ class OrderService
                     'unit_price' => $product->wholesale_price,
                     'total_price' => $product->wholesale_price * $item['quantity'],
                 ]);
+                
+                // Update product stock if tracking is enabled
+                if ($product->track_stock) {
+                    $product->adjustStock(-$item['quantity'], 'Order #' . $orderNumber);
+                }
             }
 
             // Fire order created event
@@ -67,18 +93,30 @@ class OrderService
     }
 
     /**
-     * Calculate total amount for order items
+     * Calculate subtotal amount for order items
      */
-    private function calculateTotalAmount(array $items): float
+    private function calculateSubtotalAmount(array $items): float
     {
-        $total = 0;
+        $subtotal = 0;
         
         foreach ($items as $item) {
             $product = Product::findOrFail($item['product_id']);
-            $total += $product->wholesale_price * $item['quantity'];
+            $subtotal += $product->wholesale_price * $item['quantity'];
         }
         
-        return $total;
+        return $subtotal;
+    }
+
+    /**
+     * Calculate total amount for order items (including tax)
+     */
+    private function calculateTotalAmount(array $items): float
+    {
+        $subtotal = $this->calculateSubtotalAmount($items);
+        $taxRate = 0.085; // 8.5% tax rate
+        $tax = $subtotal * $taxRate;
+        
+        return $subtotal + $tax;
     }
 
     /**
@@ -114,5 +152,19 @@ class OrderService
             'total_spent' => $orders->sum('total_amount'),
             'recent_orders' => $orders->take(5),
         ];
+    }
+
+    /**
+     * Build address string from address components
+     */
+    private function buildAddressString(array $data, string $type): string
+    {
+        $street = $data[$type . '_street'] ?? '';
+        $city = $data[$type . '_city'] ?? '';
+        $state = $data[$type . '_state'] ?? '';
+        $zip = $data[$type . '_zip'] ?? '';
+        $country = $data[$type . '_country'] ?? '';
+        
+        return trim($street . ', ' . $city . ', ' . $state . ' ' . $zip . ', ' . $country, ', ');
     }
 }

@@ -4,14 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Provider extends Model
 {
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'license_number',
         'clinic_name',
         'contact_name',
@@ -33,9 +34,9 @@ class Provider extends Model
     /**
      * Get the user account associated with this provider
      */
-    public function user(): HasOne
+    public function user(): BelongsTo
     {
-        return $this->hasOne(User::class);
+        return $this->belongsTo(User::class);
     }
 
     /**

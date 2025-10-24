@@ -1,289 +1,305 @@
-# HSL LABS - Laravel Developer Assignment
+# HSL LABS - Healthcare Supplement Management System
 
-A comprehensive Laravel application for managing nutritional supplement distribution between HSL LABS (manufacturer) and licensed plastic surgeons (providers).
+A comprehensive Laravel-based healthcare supplement management system designed for providers, patients, and administrators to manage supplement subscriptions, orders, and patient care.
 
-## Project Overview
+## 🚀 Features
 
-This application serves as a B2B platform where licensed plastic surgeons can manage their supplement distribution business. The system handles wholesale ordering, inventory management, patient subscriptions, and payment processing.
+### 👥 Multi-Role System
+- **Admin**: Complete system management, patient oversight, provider management
+- **Provider**: Order management, inventory control, patient management
+- **Patient**: Profile management, document upload, subscription tracking
 
-## Features Implemented
+### 🏥 Patient Management
+- **Profile Management**: Complete patient information with validation
+- **Document Upload**: Medical and insurance document management (PDF/Images)
+- **Subscription Tracking**: Real-time subscription status monitoring
+- **Payment Processing**: Integrated payment and renewal system
+- **Dashboard**: Personalized patient portal with notifications
 
-### Core Features
-- **Provider Management**: Licensed surgeon accounts with clinic information
-- **Product Catalog**: Nutritional supplements with wholesale/retail pricing
-- **Wholesale Ordering**: Providers can place bulk orders for inventory
-- **Inventory Tracking**: Real-time stock levels with low-stock alerts
-- **Patient Management**: Patient records with surgical timelines
-- **Subscription System**: Automated monthly renewals for patients
-- **Payment Processing**: Integration-ready payment gateway support
+### 🏪 Provider Features
+- **Order Management**: Wholesale order creation and tracking
+- **Inventory Control**: Product stock management with automatic updates
+- **Patient Management**: Comprehensive patient oversight
+- **Bulk Operations**: Multiple order cancellation and management
+- **Tax Calculation**: Automatic tax calculation and storage (8.5%)
 
-### Vertical Slice: Provider Wholesale Ordering
-The implemented vertical slice demonstrates a complete end-to-end feature:
+### 🔧 Admin Capabilities
+- **User Management**: Complete user and role management
+- **Product Management**: Inventory and product catalog control
+- **Patient Oversight**: Full patient document and profile access
+- **System Analytics**: Comprehensive reporting and statistics
+- **Bulk Operations**: Mass patient management and notifications
 
-1. **Form Request Validation** (`StoreOrderRequest`)
-2. **Service Layer** (`OrderService`) - Business logic
-3. **Controller** (`OrderController`) - HTTP handling
-4. **Policy** (`OrderPolicy`) - Authorization
-5. **Event/Listener** (`OrderCreated`/`SendOrderConfirmation`) - Async processing
-6. **Job** (`SendOrderConfirmationEmail`) - Background tasks
-7. **Database Models** with relationships
-8. **Feature Tests** - Comprehensive testing
+## 🛠️ Technical Stack
 
-## Installation & Setup
+- **Backend**: Laravel 11.x with PHP 8.2+
+- **Frontend**: Blade templates with Tailwind CSS
+- **Database**: MySQL with comprehensive migrations
+- **Authentication**: Laravel Breeze with role-based access
+- **File Storage**: Laravel file storage with validation
+- **JavaScript**: Alpine.js for interactive components
 
-### Prerequisites
+## 📋 System Requirements
+
 - PHP 8.2 or higher
+- MySQL 8.0 or higher
 - Composer
-- Node.js & NPM
-- MySQL/PostgreSQL (or SQLite for development)
+- Node.js & NPM (for asset compilation)
+- Web server (Apache/Nginx)
 
-### Installation Steps
+## 🚀 Installation
 
-1. **Clone the repository**
-   ```bash
-   git clone <repository-url>
-   cd hsl-labs-dashboard
-   ```
-
-2. **Install PHP dependencies**
-   ```bash
-   composer install
-   ```
-
-3. **Install Node.js dependencies**
-   ```bash
-   npm install
-   ```
-
-4. **Environment setup**
-   ```bash
-   cp .env.example .env
-   php artisan key:generate
-   ```
-
-5. **Database configuration**
-   Update your `.env` file with database credentials:
-   ```env
-   DB_CONNECTION=mysql
-   DB_HOST=127.0.0.1
-   DB_PORT=3306
-   DB_DATABASE=hsl_labs
-   DB_USERNAME=your_username
-   DB_PASSWORD=your_password
-   ```
-
-6. **Run migrations and seeders**
-   ```bash
-   php artisan migrate
-   php artisan db:seed
-   ```
-
-7. **Build frontend assets**
-   ```bash
-   npm run build
-   ```
-
-8. **Start the development server**
-   ```bash
-   php artisan serve
-   ```
-
-## Database Structure
-
-The application uses the following main entities:
-
-- **Providers**: Licensed plastic surgeons
-- **Products**: Nutritional supplements
-- **Orders**: Wholesale orders from providers
-- **Patients**: End customers
-- **Subscriptions**: Patient monthly plans
-- **Inventory**: Provider stock levels
-- **Payments**: Transaction records
-
-## API Endpoints
-
-### Provider Order Management
-```
-GET    /provider/orders           # List provider orders
-POST   /provider/orders           # Create new order
-GET    /provider/orders/{id}      # View specific order
-PATCH  /provider/orders/{id}/cancel # Cancel order
-GET    /provider/products         # List available products
-```
-
-### Authentication Required
-All provider endpoints require authentication. Use the seeded test accounts:
-- **Provider**: `dr.johnson@beverlyhillsps.com` / `password`
-- **Admin**: `admin@hsllabs.com` / `password`
-
-## Testing the Vertical Slice
-
-### 1. Using Artisan Command
+### 1. Clone Repository
 ```bash
-# Create a sample order for provider ID 1
-php artisan order:create-sample 1
+git clone <repository-url>
+cd NXP
 ```
 
-### 2. Using API Endpoints
+### 2. Install Dependencies
 ```bash
-# Get available products
-curl -X GET http://localhost:8000/provider/products \
-  -H "Authorization: Bearer <token>"
-
-# Create a new order
-curl -X POST http://localhost:8000/provider/orders \
-  -H "Content-Type: application/json" \
-  -H "Authorization: Bearer <token>" \
-  -d '{
-    "items": [
-      {
-        "product_id": 1,
-        "quantity": 5
-      }
-    ],
-    "shipping_address": "123 Test Street, Test City, TC 12345",
-    "billing_address": "123 Test Street, Test City, TC 12345",
-    "notes": "Test order"
-  }'
+composer install
+npm install
 ```
 
-### 3. Running Tests
+### 3. Environment Setup
 ```bash
-# Run all tests
-php artisan test
-
-# Run specific test
-php artisan test --filter OrderTest
-
-# Run with coverage
-php artisan test --coverage
+cp .env.example .env
+php artisan key:generate
 ```
 
-## Project Structure
-
-```
-app/
-├── Http/
-│   ├── Controllers/
-│   │   ├── Provider/     # Provider-specific controllers
-│   │   ├── Admin/        # Admin controllers
-│   │   └── Api/          # API controllers
-│   ├── Requests/         # Form validation
-│   └── Middleware/       # Custom middleware
-├── Models/               # Eloquent models
-├── Services/             # Business logic layer
-├── Actions/              # Single-purpose actions
-├── Events/               # Domain events
-├── Listeners/            # Event handlers
-├── Jobs/                 # Background jobs
-└── Policies/             # Authorization policies
-
-database/
-├── migrations/           # Database schema
-├── seeders/             # Sample data
-└── factories/           # Test data generation
-
-tests/
-├── Feature/             # Integration tests
-└── Unit/                # Unit tests
+### 4. Database Configuration
+Update `.env` with your database credentials:
+```env
+DB_CONNECTION=mysql
+DB_HOST=127.0.0.1
+DB_PORT=3306
+DB_DATABASE=nxp_database
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
 ```
 
-## Key Design Decisions
-
-### 1. Service Layer Pattern
-Business logic is encapsulated in service classes (`OrderService`, `SubscriptionService`, etc.) to maintain separation of concerns and improve testability.
-
-### 2. Event-Driven Architecture
-Order creation triggers events that handle email notifications and inventory updates asynchronously.
-
-### 3. Policy-Based Authorization
-Authorization logic is centralized in policy classes, making it easy to manage permissions across different user roles.
-
-### 4. Form Request Validation
-Input validation is handled by dedicated request classes, keeping controllers clean and focused.
-
-### 5. Database Relationships
-Proper foreign key constraints and relationships ensure data integrity and enable efficient queries.
-
-## Seeded Data
-
-The application comes with sample data:
-
-### Products
-- HSL Recovery Plus ($45 wholesale, $89.99 retail)
-- HSL Collagen Boost ($38.50 wholesale, $79.99 retail)
-- HSL Vitamin Complex ($25 wholesale, $49.99 retail)
-- HSL Omega-3 Premium ($42 wholesale, $84.99 retail)
-- HSL Antioxidant Blend ($35 wholesale, $69.99 retail)
-
-### Providers
-- Beverly Hills Plastic Surgery (Dr. Sarah Johnson)
-- Miami Aesthetics Center (Dr. Carlos Rodriguez)
-
-### Test Accounts
-- **Admin**: `admin@hsllabs.com` / `password`
-- **Provider 1**: `dr.johnson@beverlyhillsps.com` / `password`
-- **Provider 2**: `dr.rodriguez@miamiaesthetics.com` / `password`
-
-## Development Commands
-
+### 5. Run Migrations
 ```bash
-# Run migrations
 php artisan migrate
-
-# Run seeders
 php artisan db:seed
-
-# Create sample order
-php artisan order:create-sample {provider_id}
-
-# Run tests
-php artisan test
-
-# Run code style checks
-./vendor/bin/pint
-
-# Generate API documentation
-php artisan api:docs
 ```
 
-## Production Considerations
+### 6. Compile Assets
+```bash
+npm run build
+```
 
-### Security
-- Input validation and sanitization
-- SQL injection prevention via Eloquent ORM
-- CSRF protection on forms
-- Rate limiting on API endpoints
-- Secure password hashing
+### 7. Start Development Server
+```bash
+php artisan serve
+```
 
-### Performance
-- Database indexing on frequently queried columns
-- Eager loading to prevent N+1 queries
-- Queue system for background jobs
-- Caching for frequently accessed data
+## 🗄️ Database Schema
 
-### Scalability
-- Horizontal scaling with load balancers
-- Database read replicas
-- CDN for static assets
-- Microservices architecture for future growth
+### Core Tables
+- **users**: User authentication and role management
+- **patients**: Patient information and medical data
+- **providers**: Healthcare provider information
+- **products**: Supplement catalog with inventory tracking
+- **orders**: Wholesale order management with tax calculation
+- **order_items**: Individual order line items
+- **subscriptions**: Patient subscription management
+- **payments**: Payment tracking and history
+- **notifications**: System notifications and alerts
 
-## Future Enhancements
+### Key Features
+- **Tax Management**: Automatic 8.5% tax calculation and storage
+- **Document Storage**: Secure file upload with metadata tracking
+- **Inventory Tracking**: Real-time stock management
+- **Role-Based Access**: Granular permissions system
 
-1. **Real-time Notifications**: WebSocket integration for live updates
-2. **Advanced Analytics**: Detailed reporting and insights
-3. **Mobile App**: React Native or Flutter mobile application
-4. **API Versioning**: Support for multiple API versions
-5. **Multi-tenant Architecture**: Enhanced data isolation
-6. **Integration APIs**: Third-party service integrations
+## 🎯 User Roles & Permissions
 
-## Support
+### 👨‍💼 Admin
+- Complete system access
+- User management (patients, providers)
+- Product catalog management
+- Patient document access
+- System analytics and reporting
+- Bulk operations and notifications
 
-For questions or issues, please refer to:
-- Laravel Documentation: https://laravel.com/docs
-- PHP Documentation: https://www.php.net/docs.php
-- Project Issues: [GitHub Issues Link]
+### 🏥 Provider
+- Patient management and oversight
+- Order creation and management
+- Inventory control
+- Bulk order operations
+- Patient document viewing
+- Subscription management
+
+### 👤 Patient
+- Profile management with validation
+- Document upload (medical/insurance)
+- Subscription status tracking
+- Payment processing
+- Notification management
+- Dashboard with quick actions
+
+## 📁 Project Structure
+
+```
+NXP/
+├── app/
+│   ├── Http/Controllers/
+│   │   ├── Admin/          # Admin-specific controllers
+│   │   ├── Patient/        # Patient controllers
+│   │   └── Provider/       # Provider controllers
+│   ├── Models/             # Eloquent models
+│   ├── Services/           # Business logic services
+│   └── Http/Middleware/    # Custom middleware
+├── database/
+│   ├── migrations/         # Database schema
+│   └── seeders/           # Sample data
+├── resources/
+│   ├── views/
+│   │   ├── admin/         # Admin interface
+│   │   ├── patient/       # Patient interface
+│   │   ├── provider/      # Provider interface
+│   │   └── layouts/       # Shared layouts
+│   └── css/               # Styling
+├── routes/
+│   ├── web.php           # Web routes
+│   └── auth.php          # Authentication routes
+└── public/
+    └── storage/          # File uploads
+```
+
+## 🔐 Security Features
+
+- **Role-Based Access Control**: Granular permission system
+- **File Upload Validation**: Secure document upload with type/size limits
+- **CSRF Protection**: All forms protected against CSRF attacks
+- **Input Validation**: Comprehensive server-side validation
+- **Rate Limiting**: API and form submission rate limiting
+- **Secure File Storage**: Organized file storage with access controls
+
+## 📊 Key Features
+
+### 🛒 Order Management
+- **Wholesale Orders**: Provider-to-supplier order system
+- **Tax Calculation**: Automatic 8.5% tax calculation and storage
+- **Inventory Integration**: Automatic stock updates
+- **Bulk Operations**: Multiple order management
+- **Order Tracking**: Complete order lifecycle management
+
+### 📄 Document Management
+- **Secure Upload**: PDF and image file support
+- **Categorization**: Medical vs. insurance documents
+- **Access Control**: Role-based document access
+- **Metadata Tracking**: Upload timestamps and file information
+- **View Protection**: Secure document viewing
+
+### 💰 Payment System
+- **Subscription Renewals**: Automated renewal processing
+- **Tax Integration**: Tax-inclusive pricing
+- **Invoice Generation**: Professional invoice creation
+- **Payment Tracking**: Complete payment history
+- **Multiple Methods**: Credit card, bank transfer, check support
+
+### 📱 User Interface
+- **Responsive Design**: Mobile-first approach
+- **Role-Based Navigation**: Customized menus per role
+- **Interactive Components**: Alpine.js powered interactions
+- **Professional Styling**: Medical-grade interface design
+- **Accessibility**: WCAG compliant design
+
+## 🚀 Deployment
+
+### Production Setup
+1. **Server Configuration**: Configure web server (Apache/Nginx)
+2. **Database Setup**: Create production database
+3. **Environment**: Set production environment variables
+4. **File Permissions**: Set proper storage permissions
+5. **SSL Certificate**: Configure HTTPS
+6. **Backup Strategy**: Implement database and file backups
+
+### Environment Variables
+```env
+APP_ENV=production
+APP_DEBUG=false
+DB_CONNECTION=mysql
+DB_HOST=your_host
+DB_DATABASE=your_database
+DB_USERNAME=your_username
+DB_PASSWORD=your_password
+MAIL_MAILER=smtp
+MAIL_HOST=your_smtp_host
+MAIL_PORT=587
+MAIL_USERNAME=your_email
+MAIL_PASSWORD=your_password
+```
+
+## 🧪 Testing
+
+### Running Tests
+```bash
+php artisan test
+```
+
+### Test Coverage
+- **Authentication Tests**: Login, registration, password reset
+- **Profile Tests**: User profile management
+- **Order Tests**: Order creation and management
+- **Feature Tests**: End-to-end functionality testing
+
+## 📈 Performance Optimization
+
+- **Database Indexing**: Optimized database queries
+- **Caching**: Laravel caching implementation
+- **Asset Optimization**: Minified CSS and JavaScript
+- **Image Optimization**: Compressed file uploads
+- **Query Optimization**: Efficient database queries
+
+## 🔧 Maintenance
+
+### Regular Tasks
+- **Database Backups**: Automated backup scheduling
+- **Log Monitoring**: Application log review
+- **Security Updates**: Regular dependency updates
+- **Performance Monitoring**: System performance tracking
+- **User Management**: Regular user account maintenance
+
+### Monitoring
+- **Error Tracking**: Application error monitoring
+- **Performance Metrics**: System performance tracking
+- **User Analytics**: Usage pattern analysis
+- **Security Monitoring**: Security event tracking
+
+## 📞 Support
+
+### Documentation
+- **API Documentation**: Complete API reference
+- **User Guides**: Role-specific user documentation
+- **Developer Guide**: Technical implementation details
+- **Troubleshooting**: Common issue resolution
+
+### Contact
+- **Technical Support**: Development team contact
+- **User Support**: End-user assistance
+- **Bug Reports**: Issue reporting system
+- **Feature Requests**: Enhancement suggestions
+
+## 📄 License
+
+This project is proprietary software developed for HSL LABS. All rights reserved.
+
+## 🔄 Version History
+
+### v1.0.0 - Initial Release
+- Complete multi-role system implementation
+- Patient document management
+- Provider order management
+- Admin oversight capabilities
+- Tax calculation system
+- Payment processing integration
+- Responsive user interface
+- Security implementation
 
 ---
 
-**Note**: This is a demonstration project for the HSL LABS Laravel Developer position. The code follows Laravel best practices and demonstrates proficiency in modern PHP development, clean architecture, and comprehensive testing.
+**HSL LABS Healthcare Supplement Management System**  
+*Comprehensive healthcare supplement management for the modern medical practice*

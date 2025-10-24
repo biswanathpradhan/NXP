@@ -12,6 +12,7 @@ class Patient extends Model
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'provider_id',
         'name',
         'email',
@@ -25,12 +26,25 @@ class Patient extends Model
         'emergency_contact_name',
         'emergency_contact_phone',
         'status',
+        'subscription_expiry_date',
+        'documents',
+        'medical_documents',
+        'insurance_documents',
     ];
 
     protected $casts = [
         'date_of_birth' => 'date',
         'surgery_date' => 'date',
+        'subscription_expiry_date' => 'date',
     ];
+
+    /**
+     * Get the user that owns this patient
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     /**
      * Get the provider that owns this patient
@@ -82,5 +96,56 @@ class Patient extends Model
         }
 
         return now()->diffInDays($this->surgery_date, false);
+    }
+
+    /**
+     * Check if subscription is expired
+     */
+    public function isSubscriptionExpired(): bool
+    {
+        if (!$this->subscription_expiry_date) {
+            return false;
+        }
+
+        return $this->subscription_expiry_date->isPast();
+    }
+
+    /**
+     * Check if subscription is expiring soon (within 10 days)
+     */
+    public function isSubscriptionExpiringSoon(): bool
+    {
+        if (!$this->subscription_expiry_date) {
+            return false;
+        }
+
+        return $this->subscription_expiry_date->isFuture() && 
+               now()->diffInDays($this->subscription_expiry_date) <= 10;
+    }
+
+    /**
+     * Get subscription status
+     */
+    public function getSubscriptionStatus(): string
+    {
+        if ($this->isSubscriptionExpired()) {
+            return 'expired';
+        } elseif ($this->isSubscriptionExpiringSoon()) {
+            return 'expiring_soon';
+        } else {
+            return 'active';
+        }
+    }
+
+    /**
+     * Get days until subscription expires
+     */
+    public function daysUntilSubscriptionExpiry(): int
+    {
+        if (!$this->subscription_expiry_date) {
+            return 0;
+        }
+
+        return now()->diffInDays($this->subscription_expiry_date, false);
     }
 }

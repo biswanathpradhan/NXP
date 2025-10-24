@@ -22,11 +22,11 @@ class ProductSeeder extends Seeder
                 'retail_price' => 89.99,
                 'category' => 'Recovery',
                 'status' => 'active',
-                'supplier_info' => [
+                'supplier_info' => json_encode([
                     'supplier' => 'HSL Labs',
                     'contact' => 'supply@hsllabs.com',
                     'lead_time' => '3-5 business days'
-                ],
+                ]),
             ],
             [
                 'name' => 'HSL Collagen Boost',
@@ -36,11 +36,11 @@ class ProductSeeder extends Seeder
                 'retail_price' => 79.99,
                 'category' => 'Collagen',
                 'status' => 'active',
-                'supplier_info' => [
+                'supplier_info' => json_encode([
                     'supplier' => 'HSL Labs',
                     'contact' => 'supply@hsllabs.com',
                     'lead_time' => '3-5 business days'
-                ],
+                ]),
             ],
             [
                 'name' => 'HSL Vitamin Complex',
@@ -50,11 +50,11 @@ class ProductSeeder extends Seeder
                 'retail_price' => 49.99,
                 'category' => 'Vitamins',
                 'status' => 'active',
-                'supplier_info' => [
+                'supplier_info' => json_encode([
                     'supplier' => 'HSL Labs',
                     'contact' => 'supply@hsllabs.com',
                     'lead_time' => '3-5 business days'
-                ],
+                ]),
             ],
             [
                 'name' => 'HSL Omega-3 Premium',
@@ -64,11 +64,11 @@ class ProductSeeder extends Seeder
                 'retail_price' => 84.99,
                 'category' => 'Omega-3',
                 'status' => 'active',
-                'supplier_info' => [
+                'supplier_info' => json_encode([
                     'supplier' => 'HSL Labs',
                     'contact' => 'supply@hsllabs.com',
                     'lead_time' => '3-5 business days'
-                ],
+                ]),
             ],
             [
                 'name' => 'HSL Antioxidant Blend',
@@ -78,11 +78,11 @@ class ProductSeeder extends Seeder
                 'retail_price' => 69.99,
                 'category' => 'Antioxidants',
                 'status' => 'active',
-                'supplier_info' => [
+                'supplier_info' => json_encode([
                     'supplier' => 'HSL Labs',
                     'contact' => 'supply@hsllabs.com',
                     'lead_time' => '3-5 business days'
-                ],
+                ]),
             ],
         ];
 
